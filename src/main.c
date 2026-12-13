@@ -3,10 +3,9 @@
 #include <libevdev/libevdev.h>
 #include <libevdev/libevdev-uinput.h>
 #include <unistd.h>
+
 // using https://www.youtube.com/watch?v=0uzQdJAAGt0 as my learning media
 // Note: comments are just self documentation so I know what everything does as im learning it
-	
-
 int main(int argc, char* argv[]){
 
 	int eventLoop = 1;
@@ -18,12 +17,12 @@ int main(int argc, char* argv[]){
 	int code = libevdev_uinput_create_from_device(dev,LIBEVDEV_UINPUT_OPEN_MANAGED,&uinput_dev);
 
 	if(code != 0){
-		perror("Error creating uinput device. Error code %d",code);
+		perror("Error creating uinput device.");
 		exit(-1);
 	}
 
 
-	while(1){
+	while(eventLoop){
 
 		usleep(10000); // free the CPU!!!!
 		
