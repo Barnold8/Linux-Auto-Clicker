@@ -50,34 +50,82 @@ struct virtualDevice createDevice(struct libevdev *dev) {
 } 
 
 
+int defineTime(char* number, int toSeconds){
+// need to convert char* to int	
+
+	int num = atoi(number);
+	if(num == 0){
+		printf("WARNING: The time between clicks was set to 0 because the input given was either incorrect or malformed. You put %s\n",number);
+		return num;
+	}
+
+	if(toSeconds >= 1){
+		num = num * 1000000;
+		return num;
+	}
+
+	return num;
+}
+
+
 int main(int argc, char* argv[]){
 
-	int eventLoop = 1;
+	int eventLoop = 0;
+	int num = 0;
+	int writeEventCode = 0;
+
 
 	struct libevdev *dev = createMouse();// This just just instantiates a new device, could be mouse, keyboard anything basically	
 	struct virtualDevice vd = createDevice(dev);
 
+	// we literally don't care what the user puts in the second arg. If it exists, thats fine enough for me
+	if(argc == 1){
+		num = defineTime(argv[1],0);
+	}else if(argc >=2){
+		num = defineTime(argv[1],1);
+	}
+	
 	if(vd.code != 0){
 		perror("Error creating uinput device.");
 		exit(-1);
 	}
 
+	if(num == 0){
 
-	while(eventLoop){
-
-		usleep(100000); // free the CPU!!!!
-		libevdev_uinput_write_event(vd.uinput_dev,EV_KEY,BTN_LEFT,1);
-		libevdev_uinput_write_event(vd.uinput_dev,EV_SYN,SYN_REPORT,0);	
-		
-		usleep(100000); // free the CPU!!!!
-		libevdev_uinput_write_event(vd.uinput_dev,EV_KEY,BTN_LEFT,0);	
-		libevdev_uinput_write_event(vd.uinput_dev,EV_SYN,SYN_REPORT,0);	
-	
+		printf("Are you sure you want the autoclicker to run at max capacity?\n\nThis has an extremely high probability of lagging or crashing the program the clicks are sent to.\n\n\nY\\N:");
+		char answer = getch();
+		if(answer == 'n' || answer == 'N'){
+			num = defineTime(5,1); 
+		}
 
 	}
 
-	libevdev_uinput_destroy(vd.uinput_dev); // cleanup
+	printf("Num is %d\n",num);
 
+	while(eventLoop){
+
+		usleep(num); // free the CPU!!!!
+		writeEventCode = libevdev_uinput_write_event(vd.uinput_dev,EV_KEY,BTN_LEFT,1);
+		if(writeEventCode < 0){
+			printf("WARNING: could not write event \"Left mouse down\" to the kernel");
+		}
+
+		writeEventCode = libevdev_uinput_write_event(vd.uinput_dev,EV_SYN,SYN_REPORT,0);	
+		if(writeEventCode < 0){
+			printf("WARNING: could send event \"SYN\" to the kernel");
+		}
+		usleep(num); // free the CPU!!!!
+		writeEventCode = libevdev_uinput_write_event(vd.uinput_dev,EV_KEY,BTN_LEFT,0);
+		if(writeEventCode < 0){
+			printf("WARNING: could not write event \"Left mouse up\" to the kernel");
+		}
+		writeEventCode = libevdev_uinput_write_event(vd.uinput_dev,EV_SYN,SYN_REPORT,0);			
+		if(writeEventCode < 0){
+			printf("WARNING: could send event \"SYN\" to the kernel");
+		}
+	}
+
+	libevdev_uinput_destroy(vd.uinput_dev); // cleanup
 
 	return 0;
 }
