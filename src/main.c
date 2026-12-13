@@ -3,9 +3,25 @@
 #include <libevdev/libevdev.h>
 #include <libevdev/libevdev-uinput.h>
 #include <unistd.h>
-
+#include <ctype.h>
 // using https://www.youtube.com/watch?v=0uzQdJAAGt0 as my learning media
 // Note: comments are just self documentation so I know what everything does as im learning it
+
+int ynPrompt(char* prompt){
+
+	
+	printf(prompt);
+
+	int c = getchar();
+
+	if (tolower(c) == 'y') {
+		return 1;
+	} else {
+		return 0;
+	}
+
+
+}
 
 struct virtualDevice{ // just a wrapper for holding the device and the error code associated with creating the device
 	struct libevdev_uinput *uinput_dev; 
@@ -73,29 +89,31 @@ int main(int argc, char* argv[]){
 	int eventLoop = 0;
 	int num = 0;
 	int writeEventCode = 0;
-
+	int boundary = 1000000 / 2;
 
 	struct libevdev *dev = createMouse();// This just just instantiates a new device, could be mouse, keyboard anything basically	
 	struct virtualDevice vd = createDevice(dev);
 
 	// we literally don't care what the user puts in the second arg. If it exists, thats fine enough for me
-	if(argc == 1){
+	if(argc == 2){
 		num = defineTime(argv[1],0);
-	}else if(argc >=2){
+	}else if(argc >= 3){
+		printf("%s\n",argv[1]);
 		num = defineTime(argv[1],1);
+	}else{
+		num = 1000000 * 5;
 	}
 	
 	if(vd.code != 0){
 		perror("Error creating uinput device.");
 		exit(-1);
 	}
+	printf("Num is %d boundary is %d\n",num, boundary);
+	if(num <= boundary){ // precautions and prompt the user
 
-	if(num == 0){
-
-		printf("Are you sure you want the autoclicker to run at max capacity?\n\nThis has an extremely high probability of lagging or crashing the program the clicks are sent to.\n\n\nY\\N:");
-		char answer = getch();
-		if(answer == 'n' || answer == 'N'){
-			num = defineTime(5,1); 
+		int answer = ynPrompt("Are you sure you want the autoclicker to run at max capacity?\n\nThis has an extremely high probability of lagging or crashing the program the clicks are sent to.\n\n\nY\\N:");
+		if(answer == 0){
+			num = defineTime("5",1); 
 		}
 
 	}
