@@ -100,8 +100,6 @@ int main(int argc, char* argv[]){
 
 	}
 
-	printf("Num is %d\n",num);
-
 	while(eventLoop){
 
 		usleep(num); // free the CPU!!!!
