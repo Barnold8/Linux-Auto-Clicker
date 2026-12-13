@@ -1,5 +1,7 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <libevdev/libevdev.h>
+#include <libevdev/libevdev-uinput.h>
 #include <unistd.h>
 // using https://www.youtube.com/watch?v=0uzQdJAAGt0 as my learning media
 // Note: comments are just self documentation so I know what everything does as im learning it
