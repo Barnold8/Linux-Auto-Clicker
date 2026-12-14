@@ -147,7 +147,7 @@ int main(int argc, char* argv[]){
 	}
 
 	while(eventLoop){
-
+		printf("s\n");
 		usleep(num); // free the CPU!!!!
 		writeEventCode = libevdev_uinput_write_event(vd.uinput_dev,EV_KEY,BTN_LEFT,1);
 		if(writeEventCode < 0){
