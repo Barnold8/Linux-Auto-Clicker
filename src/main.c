@@ -4,8 +4,35 @@
 #include <libevdev/libevdev-uinput.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <signal.h>
 // using https://www.youtube.com/watch?v=0uzQdJAAGt0 as my learning media
 // Note: comments are just self documentation so I know what everything does as im learning it
+
+
+int eventLoop = 1;	
+
+
+int help(char* arg){
+	
+	int counter = 0;
+
+	while(arg[counter] != '\0'){
+	    counter++;		
+	}
+	if(counter == 2){
+		if(arg[0] == '-' && arg[1] == 'h'){
+			
+			fprintf(stderr, "Usage: %s <interval> [use_seconds]\n\n", "autoClicker");
+			fprintf(stderr, "Arguments:\n");
+			fprintf(stderr, "  <interval>     Delay between clicks in microseconds (default)\n");
+			fprintf(stderr, "  [use_seconds]  Optional (1 or 0): treat <interval> as seconds instead\n");
+
+			return 1;
+		}
+	}
+
+	return 0;
+}
 
 int ynPrompt(char* prompt){
 
@@ -28,9 +55,8 @@ struct virtualDevice{ // just a wrapper for holding the device and the error cod
 	int code; 
 };
 
-void handleInterrupt(int signal, int* runningBool){
-
-	*runningBool = 0;	
+void handleInterrupt(int s){
+	eventLoop = 0;
 }
 
 struct libevdev* createMouse(){
@@ -86,7 +112,8 @@ int defineTime(char* number, int toSeconds){
 
 int main(int argc, char* argv[]){
 
-	int eventLoop = 0;
+	signal(SIGINT,handleInterrupt);
+
 	int num = 0;
 	int writeEventCode = 0;
 	int boundary = 1000000 / 2;
@@ -96,9 +123,11 @@ int main(int argc, char* argv[]){
 
 	// we literally don't care what the user puts in the second arg. If it exists, thats fine enough for me
 	if(argc == 2){
+		if(help(argv[1])){
+			exit(0);
+		}
 		num = defineTime(argv[1],0);
 	}else if(argc >= 3){
-		printf("%s\n",argv[1]);
 		num = defineTime(argv[1],1);
 	}else{
 		num = 1000000 * 5;
@@ -108,7 +137,6 @@ int main(int argc, char* argv[]){
 		perror("Error creating uinput device.");
 		exit(-1);
 	}
-	printf("Num is %d boundary is %d\n",num, boundary);
 	if(num <= boundary){ // precautions and prompt the user
 
 		int answer = ynPrompt("Are you sure you want the autoclicker to run at max capacity?\n\nThis has an extremely high probability of lagging or crashing the program the clicks are sent to.\n\n\nY\\N:");
